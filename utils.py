@@ -1,0 +1,19 @@
+import json
+import os
+
+
+def chemin(nom):
+    return "data/" + nom
+
+def charger_fichier(nom):
+    with open(chemin(nom), "r", encoding="utf-8") as f:
+        donnees = json.load(f)
+    return donnees
+
+def ecrire_json(donnees, nom):
+    with open(chemin(nom), "w", encoding="utf-8") as f:
+        json.dump(donnees)
+
+def noter_au_journal(message):
+    with open(chemin("journal_enquete.txt"), "a", encoding="utf-8") as f:
+        f.write(message + "\n")
