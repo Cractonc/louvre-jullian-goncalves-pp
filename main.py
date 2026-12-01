@@ -10,10 +10,9 @@ def titre():
 
 
 def main():
-    nom = input("Quelle est votre nom? ")
-
-    while nom == "" or  not nom.isalpha():
-        nom= input("Veuillez saisir un nom correcte dans le registre. ")
+    nom = input("Quel est votre nom ? ").strip()
+    while nom == "":
+        nom = input("Veuillez saisir un nom non vide dans le registre : ").strip()
 
     detective = {
         "nom": nom,
