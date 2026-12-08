@@ -91,3 +91,19 @@ def analyser(detective, verite):
     detective["hypotheses"] = hypotheses
 
     return scores
+
+def afficher_cartes(detective, verite):
+    cartes = cartes_trouvees(detective, verite)
+    if len(cartes) == 0:
+        print("Aucun indice découvert pour le moment.")
+        return
+    for carte in cartes:
+        print("\n◆ {}".format(carte["titre"]))
+        print("  {}".format(carte["texte"]))
+
+
+def afficher_scores(scores):
+    print("\nScores de suspicion (sur 100) :")
+    classement = trier(scores)
+    for code, score in classement:
+        print("  {:<20} : {}".format(CODES[code], score))
