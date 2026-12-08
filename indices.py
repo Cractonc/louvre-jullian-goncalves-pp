@@ -39,3 +39,55 @@ def cibles(role, verite):
         for v in VISITEURS:
             innocente.append(v[0])
     return implique, innocente
+
+def cartes_trouvees(detective, verite):
+    toutes = charger_fichier("indices.json")
+    resultat = []
+    for code in detective["indices_trouves"]:
+        for carte in toutes:
+            if carte["id"] == code:
+                implique, innocente = cibles(carte["role"], verite)
+                carte_enrichie = {
+                    "id": carte["id"],
+                    "titre": carte["titre"],
+                    "texte": carte["texte"],
+                    "role": carte["role"],
+                    "implique": implique,
+                    "innocente": innocente
+                }
+                resultat.append(carte_enrichie)
+    return resultat
+
+def analyser(detective, verite):
+    scores = {}
+    for code in verite["scores_de_base"].keys():
+        scores[code] = verite["scores_de_base"][code]
+
+    cartes = cartes_trouvees(detective, verite)
+    for carte in cartes:
+        for code in carte["implique"]:
+            if code in scores:
+                scores[code] += 15
+        for code in carte["innocente"]:
+            if code in scores:
+                scores[code] -= 20
+
+    for code in scores.keys():
+        if scores[code] < 0:
+            scores[code] = 0
+        elif scores[code] > 100:
+            scores[code] = 100
+
+    hypotheses = []
+    classement = trier(scores)
+    for code, score in classement:
+        nom = CODES[code]
+        if score >= 70:
+            hypotheses.append("{} : très suspect — concentrez vos recherches.".format(nom))
+        elif score >= 45:
+            hypotheses.append("{} : suspect — à interroger en priorité.".format(nom))
+        elif score <= 10:
+            hypotheses.append("{} : quasiment innocenté.".format(nom))
+    detective["hypotheses"] = hypotheses
+
+    return scores
