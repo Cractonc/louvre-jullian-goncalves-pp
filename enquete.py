@@ -9,4 +9,4 @@ def trouver_personne(code):
         if personne[0] == code:
             return "employe", personne[1], personne[2]
 
-    return None, None, None
+    return None,None,None
