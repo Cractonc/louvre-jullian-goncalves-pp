@@ -35,4 +35,20 @@ def interroger(detective, code, verite, contexte):
 
             if random.randint(1, 10) <= 3:
                 if attitude == "nerveux":
+                    attitude = "calme"
+                else:
+                    attitude = "nerveux"
 
+            print(nom, "-", role)
+            print("Témoignage :", temoignage)
+            print("Attitude :", attitude)
+
+            if code not in contexte["interroges"]:
+                contexte["interroges"].append(code)
+                detective["score"] += 5
+
+            if categorie == "visiteur":
+                if code not in detective["suspects_identifies"]:
+                    detective["suspects_identifies"].append(code)
+
+            return
