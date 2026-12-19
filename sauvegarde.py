@@ -6,8 +6,9 @@ def verifier():
     if not os.path.exists(chemin("sauvegarde.json")):
         return False
 
-    if os.path.getsize(chemin("sauvegarde.json")) == 0:
-        return False
+    with open(chemin("sauvegarde.json"), "r", encoding="utf-8") as f:
+        if f.read().strip() == "":
+            return False
 
     sauvegarde = charger_fichier("sauvegarde.json")
 

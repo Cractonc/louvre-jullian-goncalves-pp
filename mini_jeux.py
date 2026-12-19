@@ -27,18 +27,17 @@ def enigme_logique(detective):
     enigme = _charger_enigme("E01")
 
     print(enigme["titre"])
-    print(enigme["question"])
-    print(enigme["indice"])
+    print(enigme["texte"])
 
     for i in range(3):
-        reponse = input("Entrez le code ici : ")
+        reponse = input("Entrez le code ici : ").strip()
 
         if reponse == enigme["reponse"]:
             print("Bien joué , bonne réponse !")
             detective["score"] += 10
             return True
 
-        print("Mauvaise réponse.")
+        print("Mauvaise réponse. Indice :", enigme["indice"])
 
     print("BOOOOM vous forcez la porte avec le pied de biche ! ")
     detective["score"] -= 10
@@ -48,8 +47,8 @@ def mots_cles(detective):
     enigme = _charger_enigme("E02")
 
     print(enigme["titre"])
-    print(enigme["question"])
-    print(enigme["indice"])
+    print(enigme["texte"])
+    print("Quel mot-clé revient le plus souvent dans ce registre ?")
 
     for i in range(3):
         reponse = input("Hmmm Quelle est la clé ? ")
@@ -60,93 +59,84 @@ def mots_cles(detective):
             return True
 
         detective["score"] -= 2
-        print("Mauvaise réponse.")
+        print("Mauvaise réponse. Indice :", enigme["indice"])
 
-    print("La bonne réponsen était :", enigme["reponse"])
+    print("La bonne réponse était :", enigme["reponse"])
     return False
 
 def incoherence(detective, verite):
     enigme = _charger_enigme("E03")
     type_affaire = verite["type_affaire"]
 
-    if type_affaire not in enigme["versions"]:
-        return False
+    version = None
+    for v in enigme["versions"]:
+        if v["type"] == type_affaire:
+            version = v
 
-    version = enigme["versions"][type_affaire]
+    if version is None:
+        return False
 
     print(enigme["titre"])
     print(version["question"])
 
     choix = version["choix"]
-
-    for i in range(len(choix)):
-        print(i + 1, "-", choix[i])
+    for lettre, texte in choix.items():
+        print(lettre + ".", texte)
 
     tentatives = 0
-
     while tentatives < 3:
-        reponse = input("Votre choix : ")
+        reponse = input("Votre choix (A, B ou C) : ").strip().upper()
 
-        if reponse.isdigit():
-            numero = int(reponse)
+        if reponse in choix:
+            if reponse == version["bonne_reponse"]:
+                detective["score"] += 10
+                print("Bonne réponse !")
+                return True
 
-            if 1 <= numero <= len(choix):
-                if choix[numero - 1] == version["reponse"]:
-                    detective["score"] += 10
-                    print("Bonne réponse !")
-                    return True
-
-                tentatives += 1
-                detective["score"] -= 3
-                print("Mauvaise réponse.")
-            else:
-                print("Choix invalide.")
+            tentatives += 1
+            detective["score"] -= 3
+            print("Mauvaise réponse.")
         else:
             print("Choix invalide.")
 
-    print("La bonne réponse était :", version["reponse"])
+    print("La bonne réponse était :", version["bonne_reponse"])
     return False
 
 def horaires(detective):
     enigme = _charger_enigme("E04")
 
     print(enigme["titre"])
-    print(enigme["question"])
+    print("Remettez ces événements dans l'ordre chronologique en tapant leurs lettres (ex: abcdef).")
 
-    chronologie = enigme["reponse"]
-    evenements = list(chronologie)
+    chronologie = enigme["evenements"]
+    melange = list(chronologie)
+    random.shuffle(melange)
 
-    random.shuffle(evenements)
+    lettres = "abcdef"
+    for i in range(len(melange)):
+        print(lettres[i] + ")", melange[i]["evenement"])
 
-    for i in range(len(evenements)):
-        print(i + 1, "-", evenements[i])
-
-    ordre_correct = []
-
-    for evenement in chronologie:
-        for i in range(len(evenements)):
-            if evenement == evenements[i]:
-                ordre_correct.append(str(i + 1))
+    ordre_correct = ""
+    for ev in chronologie:
+        for i in range(len(melange)):
+            if melange[i] == ev:
+                ordre_correct += lettres[i]
 
     for i in range(3):
-        reponse = input("Entrez les numéros dans l'ordre : ")
-        ordre = reponse.split()
+        reponse = input("Ordre chronologique : ").strip().lower()
 
-        if ordre == ordre_correct:
+        if reponse == ordre_correct:
             detective["score"] += 10
-            print("Bien joué  !")
-
-            for evenement in chronologie:
-                print(evenement)
-
+            print("Chronologie validée :")
+            for ev in chronologie:
+                print(ev["heure"], "-", ev["evenement"])
             return True
 
         detective["score"] -= 3
-        print("Mauvaise réponse :/")
+        print("Mauvaise réponse. Indice :", enigme["indice"])
 
-    print("Voici l'ordre correcte :")
-
-    for evenement in chronologie:
-        print(evenement)
+    print("Voici la chronologie correcte :")
+    for ev in chronologie:
+        print(ev["heure"], "-", ev["evenement"])
 
     return False
