@@ -27,7 +27,7 @@ def enigme_logique(detective):
     enigme = _charger_enigme("E01")
 
     print(enigme["titre"])
-    print(enigme["texte"])
+    print(enigme["question"])
 
     for i in range(3):
         reponse = input("Entrez le code ici : ").strip()

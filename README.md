@@ -17,8 +17,12 @@ Adrien - Module Personnage : 100%
 
 -08/12/2026:
 Anthony - Module mini-jeux : 100%
-Adrien - Module indice : %100
+Adrien - Module indice : 100%
 
-18/12/2026 : 
+-18/12/2026 : 
 Anthony - Module Sauvegarde : 100%
-Anthony - Module enquete : 50%
+Anthony - Module enquete : 100%
+
+-19/12/2026 :
+Adrien - Module jeu (étapes 1 à 3) : 100%
+Tests complets étapes 1 à 3 et dépôt intermédiaire
