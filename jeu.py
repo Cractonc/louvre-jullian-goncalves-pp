@@ -1,8 +1,8 @@
 import random
 from utils import charger_fichier, ecrire_json, noter_au_journal
 from personnages import VISITEURS, EMPLOYES, CODES
-from indices import choisir_indices
-from mini_jeux import enigme_logique, mots_cles
+from indices import choisir_indices, afficher_cartes, analyser, afficher_scores
+from mini_jeux import enigme_logique, mots_cles, incoherence, horaires
 from enquete import interroger, trouver_personne
 from sauvegarde import verifier, charger, sauvegarder
 
@@ -194,15 +194,71 @@ def _chapitre3(detective, contexte, verite):
     entrer()
 
 
+def _chapitre4(detective, contexte, verite):
+    print("==============================================================")
+    print("CHAPITRE 4 - ANALYSE DES INDICES")
+    print("==============================================================")
+
+    print("Le laboratoire et le service vidéo rendent leurs conclusions :")
+
+    _relever_indice(detective, "I02", verite)
+    _relever_indice(detective, "I06", verite)
+
+    if verite["type_affaire"] == "mise_en_scene":
+        _relever_indice(detective, "I08", verite)
+
+    afficher_cartes(detective, verite)
+
+    print("Examinez les incohérences dans le dossier.")
+
+    incoherence(detective, verite)
+
+    scores = analyser(detective, verite)
+
+    afficher_scores(scores)
+
+    noter_au_journal("Chapitre 4 : analyse des indices terminée.")
+
+    detective["chapitre"] = 5
+
+def _chapitre5(detective, contexte, verite):
+    print("==============================================================")
+    print("CHAPITRE 5 - RECONSTITUTION CHRONOLOGIQUE")
+    print("==============================================================")
+
+    print("Reconstituez le déroulement des événements de la nuit.")
+
+    reussi = horaires(detective)
+
+    if reussi:
+        _relever_indice(detective, "I07", verite)
+
+        if verite["type_affaire"] == "faux_vol":
+            _relever_indice(detective, "I09", verite)
+    else:
+        print("Aucun nouvel indice n'a été découvert.")
+
+    afficher_cartes(detective, verite)
+
+    noter_au_journal("Chapitre 5 terminé : chronologie réussie : {}.".format(reussi))
+
+    detective["chapitre"] = 6
+
+    entrer()
+
 def debuter_enquete(detective):
     reprise = False
+
     if verifier():
         choix = input("Une sauvegarde existe. Voulez-vous reprendre la partie ? (o/n) : ").strip().lower()
+
         while choix != "o" and choix != "n":
             choix = input("Veuillez répondre par 'o' ou 'n' : ").strip().lower()
+
         if choix == "o":
             detective, contexte, verite = charger()
             reprise = True
+
             print("\nReprise de l'enquête pour le détective {}.".format(detective["nom"]))
             _afficher_etat(detective, verite)
             entrer()
@@ -224,4 +280,12 @@ def debuter_enquete(detective):
         _chapitre3(detective, contexte, verite)
         sauvegarder(detective, contexte, verite)
 
-    print("\nProgression sauvegardée (Chapitre {} atteint). La suite de l'enquête sera disponible dans l'étape 4.".format(detective["chapitre"]))
+    if detective["chapitre"] == 4:
+        _chapitre4(detective, contexte, verite)
+        sauvegarder(detective, contexte, verite)
+
+    if detective["chapitre"] == 5:
+        _chapitre5(detective, contexte, verite)
+        sauvegarder(detective, contexte, verite)
+
+    print("\nProgression sauvegardée (Chapitre {} atteint).".format(detective["chapitre"]))
